@@ -143,7 +143,7 @@ describe('Server & sync', () => {
     expect(status.textContent).toContain('Not synced with this server yet')
     expect(status.textContent).toContain('Not on your server yet: 1 change')
     // The browser's account rows follow in their own section.
-    expect(rowByTitle(page, 'Sign out')).toBeTruthy()
+    expect(rowByTitle(page, 'Account ID')).toBeTruthy()
   })
 
   it('while everything is fine, a change still in its debounce is not counted as waiting', () => {
@@ -247,19 +247,6 @@ describe('leaving the server', () => {
     expect(openSheet().querySelector('.connect').dataset.again).toBe('true')
   })
 
-  it('a browser the server refuses is told to sign in again, next to the button that does', async () => {
-    mocks.MOBILE = false
-    mocks.sync = sync('auth', { auth: true, pending: true, lastError: { status: 401, code: 'auth' } })
-    mocks.signOut.mockResolvedValueOnce({ owed: true, count: 2 })
-    const page = mount(<Settings page="account" />)
-    act(() => rowByTitle(page, 'Sign out').click())
-    await act(async () => { await confirm().onConfirm() })
-    const sheet = openSheet()
-    expect(sheet.textContent).toContain('Sign in again, or export a backup first.')
-    expect(sheet.textContent).not.toContain('Try again')
-    expect(buttonByText(sheet, 'Sign in with passkey')).toBeTruthy()
-  })
-
   it('a server that is only out of reach still offers Try again, and says so', async () => {
     mocks.disconnectServer.mockResolvedValueOnce({ owed: true, count: 1 })
     const page = mount(<Settings page="account" />)
@@ -280,26 +267,5 @@ describe('leaving the server', () => {
     await act(async () => { buttonByText(sheet, 'Disconnect anyway').click() })
     expect(mocks.navs).toEqual([])
     expect(mocks.toast).toHaveBeenLastCalledWith('Couldn’t keep a copy of the changes on this device. Nothing was removed.')
-  })
-
-  it('browser: Sign out checks first too, and "Sign out everywhere" says paired phones have to be paired again', async () => {
-    mocks.MOBILE = false
-    mocks.signOut.mockResolvedValueOnce({ owed: true, count: 4 })
-    const page = mount(<Settings page="account" />)
-    act(() => rowByTitle(page, 'Sign out').click())
-    expect(confirm().message).not.toMatch(/synced to your profile first/)
-    await act(async () => { await confirm().onConfirm() })
-    const sheet = openSheet()
-    expect(sheet.textContent).toContain('Not on your server yet: 4 changes')
-    mocks.signOut.mockResolvedValueOnce({ owed: true, count: 4, stashed: true })
-    await act(async () => { buttonByText(sheet, 'Sign out anyway').click() })
-    expect(mocks.signOut).toHaveBeenLastCalledWith({ force: true })
-    expect(mocks.navs).toEqual(['/home'])
-
-    act(() => rowByTitle(page, 'Sign out everywhere').click())
-    expect(confirm().message).toContain('Phones paired with it are disconnected and have to be paired again.')
-    mocks.signOutAll.mockRejectedValueOnce(new Error('HTTP 502'))
-    await act(async () => { await confirm().onConfirm() })
-    expect(mocks.toast).toHaveBeenLastCalledWith('Couldn’t sign out everywhere. You’re still signed in.')
   })
 })

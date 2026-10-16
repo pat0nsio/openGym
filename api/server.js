@@ -589,25 +589,16 @@ function cookieToken(req) {
 }
 // The session behind a request: { user, exp, bearer } — `bearer` when it came in an Authorization
 // header (a paired phone) rather than the cookie — or null for no valid session at all.
+// No login in this fork: one profile, and every request is it. Created on first use; an
+// instance that already has profiles keeps using its first one.
 function sessionOf(req) {
-  // The paired mobile app has no cookie jar shared with the API's origin, so it carries the same
-  // signed token in an Authorization header instead — same payload, same verification below.
-  const auth = req.headers.authorization || '';
-  const cookie = cookieToken(req);
-  const tok = cookie || (auth.startsWith('Bearer ') ? auth.slice(7).trim() : null);
-  if (!tok) return null;
-  const payload = verifySig(tok);
-  if (!payload) return null;
-  const [uid, exp, ver] = payload.split(':');
-  if (!uid || +exp < Date.now()) return null;
-  const user = db.users.find(u => u.id === uid) || null;
-  if (!user) return null;
-  if (user.disabled) return null;           // disabled accounts are locked out everywhere
-  // Missing third field = pre-versioning cookie = version 0. Anything non-numeric is a malformed
-  // payload (it still had to pass the HMAC, so this is belt-and-braces) and is refused outright.
-  const claimed = ver === undefined ? 0 : Number(ver);
-  if (!Number.isInteger(claimed) || claimed !== sessionVersion(user)) return null;
-  return { user, exp: +exp, bearer: !cookie };
+  let user = db.users[0];
+  if (!user) {
+    user = { id: crypto.randomBytes(12).toString('base64url'), name: 'Me', created: new Date().toISOString() };
+    db.users.push(user);
+    saveDb();
+  }
+  return { user, exp: Date.now() + SESSION_DAYS * 86400000, bearer: false };
 }
 function readSession(req) {
   return sessionOf(req)?.user || null;
