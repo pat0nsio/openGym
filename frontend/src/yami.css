@@ -1,0 +1,38 @@
+/* Fork pat0nsio: estilo "yami" de pat0top (kitty/walker/waybar) sobre los tokens de index.css.
+   Oscuro cálido, bordes de 1px, esquinas rectas, Geist Mono. El acento lo pone App.jsx según la hora. */
+@font-face { font-family: 'Geist Mono'; font-weight: 400; font-display: swap; src: url(./fonts/geist-mono-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Geist Mono'; font-weight: 500 900; font-display: swap; src: url(./fonts/geist-mono-latin-700-normal.woff2) format('woff2'); }
+
+:root, :root[data-theme] {
+  --bg:        #161313;
+  --bg-el:     #1a1616;
+  --surface:   #1d1a1a;
+  --surface-2: #262121;
+  --surface-3: #3a3534;
+
+  --label:     #d8d2d0;
+  --label-2:   #89807f;
+  --label-3:   #625958;
+  --label-4:   #3a3534;
+
+  --sep:       #3a3534;
+  --sep-op:    #3a3534;
+  --hair:      1px;
+
+  /* paleta de kitty en pat0top */
+  --green:#81b473; --red:#ff5a4c; --orange:#d0743c; --yellow:#e3be73;
+  --blue:#8ca5c0; --teal:#84bcb6; --indigo:#8c80d0; --purple:#bf8bc0;
+  --pink:#c98a8a; --mint:#a3cd94; --brown:#89807f; --grey:#89807f;
+
+  --r-sm:0; --r:0; --r-lg:0; --r-xl:0; --r-card:0;
+}
+
+*, *::before, *::after { border-radius: 0 !important; box-shadow: none !important; }
+
+body, button, input, select, textarea {
+  font-family: 'GeistMono Nerd Font Propo', 'Geist Mono', 'Terminess Nerd Font Mono', ui-monospace, monospace;
+  letter-spacing: 0;
+}
+body { font-size: 15px; }
+
+::selection { background: color-mix(in srgb, var(--acc) 30%, #161313); color: #ede7e3; }
